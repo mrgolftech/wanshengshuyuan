@@ -1,0 +1,50 @@
+interface AllSagesLogoProps {
+  className?: string;
+}
+
+export function AllSagesLogo({ className = 'h-9 w-9' }: AllSagesLogoProps) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      className={className}
+      role="img"
+      aria-label="万圣书园标志"
+    >
+      {/* Flanking vertical bars inspired by the official All Sages Bookshelf emblem */}
+      <rect x="8" y="4" width="3.6" height="56" rx="0.8" fill="currentColor" />
+      <rect x="52.4" y="4" width="3.6" height="56" rx="0.8" fill="currentColor" />
+      {/* Central vertical tablet */}
+      <rect x="15" y="17" width="34" height="43" rx="1.4" fill="currentColor" />
+      {/* Stylized ancient totem negative-space motif */}
+      <g
+        fill="none"
+        stroke="var(--bg-canvas)"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path
+          d="M 19.2 24 C 20.3 19.7, 43.7 19.7, 44.8 24 C 45.3 27.2, 44.1 30, 41.4 31 C 43.9 32.1, 44.9 34.4, 43.5 36.3 C 41.7 38.4, 37.3 38, 35.5 35.5 C 34.3 33.8, 33.3 31.4, 32 29.2 C 30.7 31.4, 29.7 33.8, 28.5 35.5 C 26.7 38, 22.3 38.4, 20.5 36.3 C 19.1 34.4, 20.1 32.1, 22.6 31 C 19.9 30, 18.7 27.2, 19.2 24 Z"
+          strokeWidth="2.3"
+        />
+        <ellipse cx="25.4" cy="26.2" rx="3.2" ry="2.3" strokeWidth="1.8" />
+        <circle cx="25.4" cy="26.2" r="0.95" fill="var(--bg-canvas)" stroke="none" />
+        <ellipse cx="38.6" cy="26.2" rx="3.2" ry="2.3" strokeWidth="1.8" />
+        <circle cx="38.6" cy="26.2" r="0.95" fill="var(--bg-canvas)" stroke="none" />
+        <path d="M 32 23.6 L 32 29.2" strokeWidth="1.9" />
+        <path
+          d="M 20.8 39.8 L 20.8 44.8 C 20.8 46.9, 23.7 47.6, 26.7 46.3 L 27.7 50.4 C 24 51.6, 21.3 53.7, 22.4 56.1 L 19.8 56.5"
+          strokeWidth="2.2"
+        />
+        <path
+          d="M 43.2 39.8 L 43.2 44.8 C 43.2 46.9, 40.3 47.6, 37.3 46.3 L 36.3 50.4 C 40 51.6, 42.7 53.7, 41.6 56.1 L 44.2 56.5"
+          strokeWidth="2.2"
+        />
+        <path d="M 19.1 39.6 L 19.1 42.8 M 22.5 39.6 L 22.5 42.6" strokeWidth="1.5" />
+        <path d="M 41.5 39.6 L 41.5 42.6 M 44.9 39.6 L 44.9 42.8" strokeWidth="1.5" />
+        <path d="M 27.7 50.4 L 28.3 54.8 L 32 56.5 L 35.7 54.8 L 36.3 50.4" strokeWidth="2.1" />
+        <path d="M 26.7 46.3 C 28.3 42.7, 29.8 40.6, 32 39.7 C 34.2 40.6, 35.7 42.7, 37.3 46.3" strokeWidth="1.9" />
+        <path d="M 19.6 56.5 L 26.1 56.5 M 37.9 56.5 L 44.4 56.5" strokeWidth="2.1" />
+      </g>
+    </svg>
+  );
+}
