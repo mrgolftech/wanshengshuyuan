@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { LayoutGrid, List, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
-import { books, formatAuthors, hasEditorialNotes } from '../data';
+import { books, formatAuthors, hasEditorialNotes, stats } from '../data';
 import { navigate } from '../router';
 import { BookCover } from '../components/BookCover';
 import { RatingPill } from '../components/RatingPill';
@@ -108,7 +108,7 @@ export function CatalogPage({ params }: CatalogPageProps) {
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span>Complete Catalog Explorer</span>
         </div>
-        <h1 className="font-serif-display text-2xl sm:text-4xl font-bold">全书目探索</h1>
+        <h1 className="font-serif-display text-2xl sm:text-4xl font-bold">全书目检索</h1>
       </div>
 
       {/* Search & Filter Panel */}
@@ -123,7 +123,7 @@ export function CatalogPage({ params }: CatalogPageProps) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜索书名、作者、译者、出版社、ISBN 或别名..."
+              placeholder="搜索书名、作者、出版社或 ISBN..."
               className="w-full h-11 pl-10 pr-10 rounded-xl border text-sm outline-none"
               style={{
                 backgroundColor: 'var(--bg-canvas)',
@@ -158,10 +158,10 @@ export function CatalogPage({ params }: CatalogPageProps) {
                   backgroundColor: viewMode === 'grid' ? 'var(--brand-green)' : 'transparent',
                   color: viewMode === 'grid' ? 'var(--brand-green-fg)' : 'var(--text-secondary)',
                 }}
-                aria-label="画廊视图"
+                aria-label="封面视图"
               >
                 <LayoutGrid className="h-4 w-4" />
-                <span>画廊</span>
+                <span>封面</span>
               </button>
               <button
                 type="button"
@@ -232,7 +232,7 @@ export function CatalogPage({ params }: CatalogPageProps) {
             aria-label="按特殊标注筛选"
           >
             <option value="all">标注：全部</option>
-            <option value="crossCheck">同期复核书目 (6)</option>
+            <option value="crossCheck">同期复核书目 ({stats.crossCheckIds.length})</option>
             <option value="editorial">含编校注记</option>
           </select>
 

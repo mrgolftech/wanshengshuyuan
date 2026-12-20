@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, Compass, Moon, Search, Sun, Trophy } from 'lucide-react';
+import { BookOpen, CalendarDays, Compass, Info, MapPin, Moon, Search, Sun, Trophy } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { doubanSyncedDate, formatDateCn, stats } from '../data';
 import { navigate, type Route } from '../router';
@@ -12,10 +12,11 @@ interface LayoutProps {
 }
 
 const NAV_ITEMS: { id: Route['page']; label: string; shortLabel: string; href: string; icon: typeof Compass }[] = [
-  { id: 'home', label: '展厅首页', shortLabel: '展厅', href: '#/', icon: BookOpen },
-  { id: 'months', label: '月度画廊', shortLabel: '月榜', href: `#/months/${stats.latestMonth}`, icon: CalendarDays },
+  { id: 'home', label: '首页', shortLabel: '首页', href: '#/', icon: BookOpen },
+  { id: 'months', label: '历期月榜', shortLabel: '月榜', href: `#/months/${stats.latestMonth}`, icon: CalendarDays },
   { id: 'hall', label: '殿堂与洞察', shortLabel: '殿堂', href: '#/hall-of-fame', icon: Trophy },
-  { id: 'catalog', label: '全书目探索', shortLabel: '书目', href: '#/catalog', icon: Compass },
+  { id: 'catalog', label: '全书目检索', shortLabel: '书目', href: '#/catalog', icon: Compass },
+  { id: 'about', label: '关于万圣', shortLabel: '关于', href: '#/about', icon: Info },
 ];
 
 export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
@@ -34,25 +35,22 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
             onClick={() => navigate('#/')}
             className="flex items-center gap-2.5 text-left cursor-pointer group shrink-0 min-h-[40px]"
           >
-            <span
-              className="flex h-9 w-9 items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105"
-              style={{ color: 'var(--brand-green)' }}
-            >
-              <AllSagesLogo className="h-9 w-9" />
+            <span className="flex h-9 w-9 items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 rounded-lg overflow-hidden border" style={{ borderColor: 'var(--border-hairline)' }}>
+              <AllSagesLogo className="h-9 w-9" variant="official" />
             </span>
             <span className="font-serif-display text-base sm:text-lg font-bold tracking-wide whitespace-nowrap">
-              万圣书园月榜画廊
+              万圣书园月榜档案
             </span>
           </button>
 
-          <nav className="hidden md:flex items-center gap-1" aria-label="主导航">
+          <nav className="hidden md:flex items-center gap-0.5 lg:gap-1" aria-label="主导航">
             {NAV_ITEMS.map((item) => {
               const active = route.page === item.id;
               return (
                 <a
                   key={item.id}
                   href={item.href}
-                  className="px-3.5 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap"
+                  className="px-2.5 lg:px-3.5 py-2 rounded-full text-[13px] lg:text-sm font-medium transition-colors whitespace-nowrap"
                   style={{
                     backgroundColor: active ? 'var(--brand-green-soft)' : 'transparent',
                     color: active ? 'var(--brand-green)' : 'var(--text-secondary)',
@@ -77,7 +75,7 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
               aria-label="检索全部书目"
             >
               <Search className="h-4 w-4" />
-              <span className="hidden lg:inline">检索 210 种书目</span>
+              <span className="hidden lg:inline">检索 {stats.totalBooks} 种书目</span>
             </button>
             <button
               type="button"
@@ -88,8 +86,8 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
                 borderColor: 'var(--border-hairline)',
                 color: 'var(--text-primary)',
               }}
-              aria-label={theme === 'dark' ? '切换至宣纸昼览模式' : '切换至夜读展厅模式'}
-              title={theme === 'dark' ? '切换至宣纸昼览模式' : '切换至夜读展厅模式'}
+              aria-label={theme === 'dark' ? '切换至浅色阅读模式' : '切换至夜间阅读模式'}
+              title={theme === 'dark' ? '切换至浅色阅读模式' : '切换至夜间阅读模式'}
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -107,19 +105,29 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
         }}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs" style={{ color: 'var(--text-secondary)' }}>
-          <div className="space-y-1">
-            <div className="font-serif-display text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              万圣书园月榜画廊 · All Sages Bookshelf Gallery
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-10 w-10 shrink-0 rounded-lg overflow-hidden border mt-0.5" style={{ borderColor: 'var(--border-hairline)' }}>
+              <AllSagesLogo className="h-10 w-10" variant="official" />
+            </span>
+            <div className="space-y-1">
+              <div className="font-serif-display text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                万圣书园月榜档案 · All Sages Monthly Archive
+              </div>
+              <p className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--brand-green)' }} />
+                <span>书店现址：北京市海淀区成府路 28 号五道口购物中心 3–4 层</span>
+              </p>
+              <p className="tabular-nums">
+                非官方读者整理项目 · 仅用于书目存档与阅读参考 · 数据更新于 {formatDateCn(doubanSyncedDate)}
+              </p>
             </div>
-            <p className="tabular-nums">
-              数据更新于 {formatDateCn(doubanSyncedDate)}
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <a href="#/" className="hover:underline">展厅首页</a>
-            <a href={`#/months/${stats.latestMonth}`} className="hover:underline">最新月榜</a>
+            <a href="#/" className="hover:underline">首页</a>
+            <a href={`#/months/${stats.latestMonth}`} className="hover:underline">历期月榜</a>
             <a href="#/hall-of-fame" className="hover:underline">殿堂榜单</a>
             <a href="#/catalog" className="hover:underline">全书目</a>
+            <a href="#/about" className="hover:underline">关于万圣</a>
           </div>
         </div>
       </footer>
@@ -132,7 +140,7 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
         }}
         aria-label="移动端底部导航"
       >
-        <div className="grid grid-cols-4 h-16 max-w-md mx-auto">
+        <div className="grid grid-cols-5 h-16 max-w-md mx-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = route.page === item.id;

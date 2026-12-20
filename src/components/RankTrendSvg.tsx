@@ -43,14 +43,17 @@ export function RankTrendSvg({
 
   const allPoints = segments.flat();
   const guideRanks = interactive ? [1, 5, 10, 15, 20] : [1, 10, 20];
-  const xTicks = interactive
-    ? [
-        { idx: 0, label: formatMonthDot(allMonths[0]) },
-        { idx: 12, label: formatMonthDot(allMonths[12]) },
-        { idx: 24, label: formatMonthDot(allMonths[24]) },
-        { idx: allMonths.length - 1, label: formatMonthDot(allMonths[allMonths.length - 1]) },
-      ]
-    : [];
+  const xTicks =
+    interactive && allMonths.length > 0
+      ? Array.from(
+          new Set([
+            0,
+            Math.round((allMonths.length - 1) / 3),
+            Math.round(((allMonths.length - 1) * 2) / 3),
+            allMonths.length - 1,
+          ])
+        ).map((idx) => ({ idx, label: formatMonthDot(allMonths[idx]) }))
+      : [];
 
   return (
     <svg

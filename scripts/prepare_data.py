@@ -284,11 +284,12 @@ def main() -> None:
         {"label": "<7.0", "min": 0.0, "max": 7.0, "count": sum(1 for r in ratings if r < 7.0)},
     ]
 
+    max_pub_year = max((b["pubYear"] for b in books_out if b["pubYear"] is not None), default=2026)
+    single_year_floor = 2023
     pub_year_buckets = [
-        {"label": "2026", "count": sum(1 for b in books_out if b["pubYear"] == 2026)},
-        {"label": "2025", "count": sum(1 for b in books_out if b["pubYear"] == 2025)},
-        {"label": "2024", "count": sum(1 for b in books_out if b["pubYear"] == 2024)},
-        {"label": "2023", "count": sum(1 for b in books_out if b["pubYear"] == 2023)},
+        {"label": str(y), "count": sum(1 for b in books_out if b["pubYear"] == y)}
+        for y in range(max(max_pub_year, single_year_floor), single_year_floor - 1, -1)
+    ] + [
         {"label": "2020–2022", "count": sum(1 for b in books_out if b["pubYear"] and 2020 <= b["pubYear"] <= 2022)},
         {"label": "2015–2019", "count": sum(1 for b in books_out if b["pubYear"] and 2015 <= b["pubYear"] <= 2019)},
         {"label": "2014及以前", "count": sum(1 for b in books_out if b["pubYear"] and b["pubYear"] <= 2014)},
@@ -321,9 +322,19 @@ def main() -> None:
         "crossCheckIds": sorted(cross_checks.keys()),
     }
 
-    assert len(books_out) == 210, f"Expected 210 books, got {len(books_out)}"
-    assert len(months_out) == 36, f"Expected 36 months, got {len(months_out)}"
-    assert stats_out["totalEntries"] == 720, f"Expected 720 entries, got {stats_out['totalEntries']}"
+    assert len(books_out) > 0, "Catalog produced 0 books"
+    assert len(months_out) > 0, "Catalog produced 0 months"
+    assert len({b["id"] for b in books_out}) == len(books_out), "Duplicate book IDs detected"
+    for m in months_out:
+        ranks_in_month = [e["rank"] for e in m["entries"]]
+        assert len(m["entries"]) == 20, f"Month {m['month']} has {len(m['entries'])} entries, expected 20"
+        assert sorted(ranks_in_month) == list(range(1, 21)), (
+            f"Month {m['month']} ranks are not 1..20: {ranks_in_month}"
+        )
+    expected_entries = len(months_out) * 20
+    assert stats_out["totalEntries"] == expected_entries, (
+        f"Expected {expected_entries} entries, got {stats_out['totalEntries']}"
+    )
 
     write_json(DATA_OUT / "books.json", books_out)
     write_json(DATA_OUT / "months.json", months_out)

@@ -5,7 +5,8 @@ export type Route =
   | { page: 'months'; ym?: string }
   | { page: 'hall' }
   | { page: 'catalog'; params: URLSearchParams }
-  | { page: 'book'; id: string };
+  | { page: 'book'; id: string }
+  | { page: 'about' };
 
 export function parseHash(hash: string): Route {
   const cleaned = hash.replace(/^#/, '') || '/';
@@ -27,6 +28,9 @@ export function parseHash(hash: string): Route {
   }
   if (segments[0] === 'book' && segments[1]) {
     return { page: 'book', id: segments[1] };
+  }
+  if (segments[0] === 'about') {
+    return { page: 'about' };
   }
   return { page: 'home' };
 }

@@ -1,5 +1,6 @@
-import { ArrowRight, Award, BookOpen, CalendarDays, Flame, Sparkles } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, CalendarDays, Clock, Flame, MapPin, Sparkles } from 'lucide-react';
 import { books, formatAuthors, formatMonthCn, formatMonthDot, getBookById, getMonthIssue, stats } from '../data';
+import { AllSagesLogo } from '../components/AllSagesLogo';
 import { BookCover } from '../components/BookCover';
 import { RankDeltaBadge } from '../components/RankDeltaBadge';
 import { RatingPill } from '../components/RatingPill';
@@ -36,17 +37,39 @@ export function HomePage() {
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span className="tabular-nums">
-                独立人文书店策展档案 · {formatMonthDot(stats.monthRange[0])} — {formatMonthDot(stats.monthRange[1])}
+                始于 1993 · 北京独立人文书店月榜收录 · {formatMonthDot(stats.monthRange[0])} — {formatMonthDot(stats.monthRange[1])}
               </span>
             </div>
 
             <div className="space-y-3">
-              <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
-                万圣书园月榜画廊
-              </h1>
-              <p className="text-sm sm:text-base leading-relaxed max-w-xl" style={{ color: 'var(--text-secondary)' }}>
-                以纸墨书脊与豆瓣口碑为线索，完整收藏 2023 年 10 月至 2026 年 11 月共 36 期万圣书园畅销月榜。穿越三年阅读风向，发现长青经典与高分遗珠。
+              <div className="flex items-center gap-3.5">
+                <span
+                  className="inline-flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-xl overflow-hidden border shadow-xs"
+                  style={{ borderColor: 'var(--border-hairline)' }}
+                >
+                  <AllSagesLogo className="h-full w-full" variant="official" />
+                </span>
+                <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
+                  万圣书园月榜档案
+                </h1>
+              </div>
+              <p className="text-sm sm:text-base leading-relaxed max-w-2xl" style={{ color: 'var(--text-secondary)' }}>
+                万圣书园创办于 1993 年，是北京最具代表性的独立人文社科书店，其月度畅销榜以学术性与思想深度著称。本站系统收录 {formatMonthCn(stats.monthRange[0])} 至 {formatMonthCn(stats.monthRange[1])} 共 {stats.totalMonths} 期月榜，并汇集豆瓣评分与历次上榜轨迹，方便按期浏览与检索选书。
               </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs pt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--brand-green)' }} />
+                  <span>北京市海淀区成府路 28 号五道口购物中心 3–4 层</span>
+                </span>
+                <a
+                  href="#/about"
+                  className="inline-flex items-center gap-1 font-medium hover:underline"
+                  style={{ color: 'var(--brand-green)' }}
+                >
+                  <span>了解万圣书园与本站</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -94,12 +117,12 @@ export function HomePage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="grid grid-cols-3 gap-3 sm:gap-4">
+            <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4">
               {heroCovers.map((book, idx) => (
                 <a
                   key={book.id}
                   href={'#/book/' + book.id}
-                  className={'group block ' + (idx % 3 === 1 ? 'sm:translate-y-3' : '')}
+                  className={'group block ' + (idx % 3 === 1 ? 'lg:translate-y-3' : '')}
                   title={'《' + book.title + '》· 上榜 ' + book.frequency + ' 次'}
                 >
                   <BookCover book={book} priority={idx < 3} />
@@ -126,7 +149,7 @@ export function HomePage() {
             className="inline-flex items-center gap-1 text-sm font-medium shrink-0 min-h-[40px] hover:underline"
             style={{ color: 'var(--brand-green)' }}
           >
-            <span>查看完整 20 本</span>
+            <span>查看完整 {latestIssue.entries.length} 本</span>
             <ArrowRight className="h-4 w-4" />
           </a>
         </div>
@@ -179,9 +202,9 @@ export function HomePage() {
             >
               <ArrowRight className="h-5 w-5" />
             </span>
-            <span className="font-serif-display text-sm font-semibold">查看本期全部 20 本</span>
+            <span className="font-serif-display text-sm font-semibold">查看本期全部 {latestIssue.entries.length} 本</span>
             <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-              含全部 36 期历史切换
+              含全部 {stats.totalMonths} 期历史切换
             </span>
           </a>
         </div>
@@ -300,6 +323,56 @@ export function HomePage() {
               </div>
             </a>
           ))}
+        </div>
+      </section>
+
+      {/* About All Sages Bookstore Card */}
+      <section className="surface-card rounded-2xl p-6 sm:p-8 lg:p-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="lg:col-span-8 flex flex-col sm:flex-row items-start gap-5">
+            <div
+              className="inline-flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-2xl overflow-hidden border shadow-xs"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <AllSagesLogo className="h-full w-full" variant="official" />
+            </div>
+            <div className="space-y-2.5">
+              <div className="text-xs font-medium tracking-widest uppercase" style={{ color: 'var(--brand-green)' }}>
+                All Sages Books · Est. 1993
+              </div>
+              <h2 className="font-serif-display text-xl sm:text-2xl font-bold">
+                关于万圣书园与本档案
+              </h2>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                万圣书园（All Sages Books）于 1993 年 10 月 31 日由刘苏里、甘琦在北京创办，三十余年来深耕人文社科学术选书，被视为中国独立书店的精神坐标。本站为非官方读者整理项目，专注归档历期万圣月度畅销书单，帮助爱书人按期追踪与检索值得细读的好书。
+              </p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs pt-1" style={{ color: 'var(--text-secondary)' }}>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--brand-green)' }} />
+                  <span>北京市海淀区成府路 28 号五道口购物中心 3–4 层</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--brand-green)' }} />
+                  <span>日常营业 10:00 – 22:00</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 flex lg:justify-end">
+            <a
+              href="#/about"
+              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 min-h-[44px] text-sm font-medium border transition-colors hover:opacity-90"
+              style={{
+                backgroundColor: 'var(--bg-canvas)',
+                borderColor: 'var(--border-hairline)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <span>阅读书店历史与建站说明</span>
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
         </div>
       </section>
     </div>

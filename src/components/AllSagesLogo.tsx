@@ -1,8 +1,13 @@
 interface AllSagesLogoProps {
   className?: string;
+  variant?: 'theme' | 'official';
 }
 
-export function AllSagesLogo({ className = 'h-9 w-9' }: AllSagesLogoProps) {
+export function AllSagesLogo({ className = 'h-9 w-9', variant = 'theme' }: AllSagesLogoProps) {
+  const isOfficial = variant === 'official';
+  const inkColor = isOfficial ? '#1B1B72' : 'currentColor';
+  const cutColor = isOfficial ? '#F5F2EA' : 'var(--bg-canvas)';
+
   return (
     <svg
       viewBox="0 0 64 64"
@@ -10,15 +15,16 @@ export function AllSagesLogo({ className = 'h-9 w-9' }: AllSagesLogoProps) {
       role="img"
       aria-label="万圣书园标志"
     >
+      {isOfficial && <rect width="64" height="64" rx="12" fill="#F5F2EA" />}
       {/* Flanking vertical bars inspired by the official All Sages Bookshelf emblem */}
-      <rect x="8" y="4" width="3.6" height="56" rx="0.8" fill="currentColor" />
-      <rect x="52.4" y="4" width="3.6" height="56" rx="0.8" fill="currentColor" />
+      <rect x="8" y="4" width="3.6" height="56" rx="0.8" fill={inkColor} />
+      <rect x="52.4" y="4" width="3.6" height="56" rx="0.8" fill={inkColor} />
       {/* Central vertical tablet */}
-      <rect x="15" y="17" width="34" height="43" rx="1.4" fill="currentColor" />
+      <rect x="15" y="17" width="34" height="43" rx="1.4" fill={inkColor} />
       {/* Stylized ancient totem negative-space motif */}
       <g
         fill="none"
-        stroke="var(--bg-canvas)"
+        stroke={cutColor}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -27,9 +33,9 @@ export function AllSagesLogo({ className = 'h-9 w-9' }: AllSagesLogoProps) {
           strokeWidth="2.3"
         />
         <ellipse cx="25.4" cy="26.2" rx="3.2" ry="2.3" strokeWidth="1.8" />
-        <circle cx="25.4" cy="26.2" r="0.95" fill="var(--bg-canvas)" stroke="none" />
+        <circle cx="25.4" cy="26.2" r="0.95" fill={cutColor} stroke="none" />
         <ellipse cx="38.6" cy="26.2" rx="3.2" ry="2.3" strokeWidth="1.8" />
-        <circle cx="38.6" cy="26.2" r="0.95" fill="var(--bg-canvas)" stroke="none" />
+        <circle cx="38.6" cy="26.2" r="0.95" fill={cutColor} stroke="none" />
         <path d="M 32 23.6 L 32 29.2" strokeWidth="1.9" />
         <path
           d="M 20.8 39.8 L 20.8 44.8 C 20.8 46.9, 23.7 47.6, 26.7 46.3 L 27.7 50.4 C 24 51.6, 21.3 53.7, 22.4 56.1 L 19.8 56.5"

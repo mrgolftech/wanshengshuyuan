@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Layout } from './components/Layout';
 import { useHashRoute } from './router';
+import { AboutPage } from './pages/AboutPage';
 import { BookDetailPage } from './pages/BookDetailPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { HallOfFamePage } from './pages/HallOfFamePage';
@@ -41,6 +42,7 @@ export function App() {
       {route.page === 'hall' && <HallOfFamePage />}
       {route.page === 'catalog' && <CatalogPage params={route.params} />}
       {route.page === 'book' && <BookDetailPage id={route.id} />}
+      {route.page === 'about' && <AboutPage />}
     </Layout>
   );
 }

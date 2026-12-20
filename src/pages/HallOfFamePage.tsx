@@ -36,8 +36,16 @@ export function HallOfFamePage() {
   const maxRatingBucket = Math.max(...stats.ratingDistribution.map((r) => r.count), 1);
   const maxYearBucket = Math.max(...stats.pubYearDistribution.map((y) => y.count), 1);
 
+  const recentYearBuckets = stats.pubYearDistribution.filter((b) => /^\d{4}$/.test(b.label)).slice(0, 3);
+  const recentYearCount = recentYearBuckets.reduce((sum, b) => sum + b.count, 0);
+  const recentYearRange =
+    recentYearBuckets.length >= 2
+      ? recentYearBuckets[recentYearBuckets.length - 1].label + '–' + recentYearBuckets[0].label
+      : recentYearBuckets[0]?.label || '';
+  const classicYearBucket = stats.pubYearDistribution.find((b) => b.label.includes('及以前'));
+
   const tabs: { id: HallTab; label: string; desc: string; icon: typeof Flame }[] = [
-    { id: 'frequency', label: '长青霸榜', desc: '按 36 期累计上榜次数排序', icon: Flame },
+    { id: 'frequency', label: '长青霸榜', desc: '按 ' + stats.totalMonths + ' 期累计上榜次数排序', icon: Flame },
     { id: 'rating', label: '豆瓣口碑', desc: '按豆瓣评分与评价人数排序', icon: Star },
     { id: 'podium', label: '状元三甲', desc: '按第 1 名与前 3 名次数排序', icon: Award },
   ];
@@ -122,7 +130,7 @@ export function HallOfFamePage() {
 
             <div className="pt-3 border-t space-y-1.5" style={{ borderColor: 'var(--border-hairline)' }}>
               <div className="flex items-center justify-between text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                <span>36 期名次走势（上高下低）</span>
+                <span>{stats.totalMonths} 期名次走势（上高下低）</span>
                 <span className="tabular-nums">最高 #{book.bestRank}</span>
               </div>
               <RankTrendSvg occurrences={book.occurrences} height={82} />
@@ -175,7 +183,7 @@ export function HallOfFamePage() {
           <div className="text-xs font-medium tracking-widest uppercase" style={{ color: 'var(--brand-green)' }}>
             Archive Insights
           </div>
-          <h2 className="font-serif-display text-2xl sm:text-3xl font-bold">数据洞察 · 210 种图书切片</h2>
+          <h2 className="font-serif-display text-2xl sm:text-3xl font-bold">数据洞察 · {stats.totalBooks} 种图书切片</h2>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -301,8 +309,8 @@ export function HallOfFamePage() {
                 );
               })}
             </div>
-            <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-              2024–2026 年出版新书占比约 {Math.round(((48 + 58 + 48) / stats.totalBooks) * 100)}%，同时保留 15 种 2014 年及以前的经典常销书。
+            <div className="text-xs tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+              {recentYearRange} 年出版新书占比约 {stats.totalBooks ? Math.round((recentYearCount / stats.totalBooks) * 100) : 0}%{classicYearBucket ? '，同时保留 ' + classicYearBucket.count + ' 种 ' + classicYearBucket.label + ' 的经典常销书' : ''}。
             </div>
           </div>
         </div>

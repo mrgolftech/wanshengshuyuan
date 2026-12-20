@@ -18,6 +18,7 @@ import {
   formatRatingCount,
   getBookById,
   hasEditorialNotes,
+  stats,
 } from '../data';
 import { navigate } from '../router';
 import { BookCover } from '../components/BookCover';
@@ -53,7 +54,7 @@ export function BookDetailPage({ id }: BookDetailPageProps) {
       <div className="mx-auto max-w-3xl px-4 py-20 text-center space-y-4">
         <h1 className="font-serif-display text-2xl font-bold">未找到对应书目</h1>
         <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-          档案编号 {id} 不在当前 210 种收录范围内。
+          档案编号 {id} 不在当前 {stats.totalBooks} 种收录范围内。
         </p>
         <button
           type="button"

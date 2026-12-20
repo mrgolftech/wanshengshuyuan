@@ -14,9 +14,9 @@ export const allMonths: string[] = months.map((m) => m.month);
 export const doubanSyncedDate: string = (() => {
   const dates = books
     .map((b) => (b.ratingCheckedAt || '').slice(0, 10))
-    .filter((d) => /^d{4}-d{2}-d{2}$/.test(d))
+    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
     .sort();
-  return dates[dates.length - 1] || '2026-12-16';
+  return dates[dates.length - 1] || stats.latestMonth;
 })();
 
 export function formatDateCn(isoDate: string): string {

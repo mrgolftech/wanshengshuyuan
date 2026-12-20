@@ -49,7 +49,7 @@ export function MonthsPage({ ym }: MonthsPageProps) {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 text-xs font-medium tracking-widest uppercase" style={{ color: 'var(--brand-green)' }}>
               <CalendarDays className="h-3.5 w-3.5" />
-              <span>Monthly Bestseller Gallery</span>
+              <span>Monthly Bestseller Archive</span>
             </div>
             <h1 className="font-serif-display text-2xl sm:text-4xl font-bold tabular-nums">
               {formatMonthCn(issue.month)} · 万圣月榜
@@ -195,7 +195,7 @@ export function MonthsPage({ ym }: MonthsPageProps) {
 
       {/* Ranks 4 - 20 Cover Wall */}
       <section className="space-y-4">
-        <h2 className="font-serif-display text-xl sm:text-2xl font-bold">第 4–20 名 · 书封画廊</h2>
+        <h2 className="font-serif-display text-xl sm:text-2xl font-bold">第 4–20 名 · 完整书单</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
           {rest.map((entry) => {
             const book = getBookById(entry.bookId);
