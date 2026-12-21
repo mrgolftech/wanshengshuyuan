@@ -25,22 +25,31 @@ npm run dev:auth
 
 ---
 
-## 2. VPS Docker 一键部署
+## 2. VPS Docker 一键部署（拉取 GitHub GHCR 预构建镜像）
 
-在 VPS 上拉取本仓库（`feat/auth-download` 或合入后的 `main`）：
+GitHub Actions（`.github/workflows/docker.yml`）已自动构建并发布包含会员登录、后台管理与夸克资源下载模块的轻量镜像（基于 `node:24-alpine`，`linux/amd64`）：
+
+- 镜像地址：`ghcr.io/mrgolftech/wanshengshuyuan:latest`（以及各版本标签如 `:v0.3`）
+
+在 VPS 上只需准备一个空目录，放入 `docker-compose.yml`、`.env`（由 `.env.example` 改名）与 `./data/wansheng.db` 即可，**无需在 VPS 本地编译**：
 
 ```bash
 cp .env.example .env
-# 编辑 .env，设置 ADMIN_PASSWORD（强密码）和 COOKIE_SECURE=true（反代 HTTPS 时）
-docker compose up -d --build
-docker logs wansheng-archive
+# 编辑 .env：按需设置 BIND_ADDR、COOKIE_SECURE=true（反代 HTTPS 时）
+docker compose pull
+docker compose up -d
+docker logs --tail 30 wansheng-archive
+```
+
+后续更新版本只需执行：
+```bash
+docker compose pull && docker compose up -d
 ```
 
 ### Nginx Proxy Manager 反向代理配置
-- Forward Hostname / IP：`127.0.0.1`（若 NPM 与容器同宿主机桥接，填宿主机网关或同 Docker 网络容器名 `wansheng-archive`）
-- Forward Port：`3001`
-- 开启 SSL（HTTPS）并勾选 Force SSL
-- 建议在站点反代高级配置或 `robots.txt` 中禁止搜索引擎收录私有下载站。
+- 若 NPM 运行在宿主机 `host` 网络：`BIND_ADDR=127.0.0.1`，NPM Forward 填 `127.0.0.1:3001`。
+- 若 NPM 运行在 Docker 桥接网络（例如 `rn` 的 `root_default`，网关 `172.18.0.1`）：`BIND_ADDR=172.18.0.1`，NPM Forward 填 `172.18.0.1:3001`（既不对公网暴露 `3001`，NPM 也能直连）。
+- 开启 SSL（HTTPS）并勾选 Force SSL。
 
 ---
 

@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+dist
+dist-server
+data
+data-*
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.auth
+*.local
+*.tsbuildinfo
+.DS_Store
