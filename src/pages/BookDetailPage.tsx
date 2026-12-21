@@ -22,7 +22,9 @@ import {
 } from '../data';
 import { navigate } from '../router';
 import { BookCover } from '../components/BookCover';
+import { BookDownloadCard } from '../components/BookDownloadCard';
 import { RankTrendSvg } from '../components/RankTrendSvg';
+import { ENABLE_AUTH } from '../config';
 
 interface BookDetailPageProps {
   id: string;
@@ -322,6 +324,9 @@ export function BookDetailPage({ id }: BookDetailPageProps) {
           </div>
         </div>
       </section>
+
+      {/* Member Ebook Download Card (only when ENABLE_AUTH is true) */}
+      {ENABLE_AUTH && <BookDownloadCard bookId={book.id} />}
 
       {/* Synopsis */}
       <section className="surface-card rounded-2xl p-5 sm:p-8 space-y-3">

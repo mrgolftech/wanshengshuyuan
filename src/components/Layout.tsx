@@ -1,5 +1,7 @@
-import { BookOpen, CalendarDays, Compass, Info, MapPin, Moon, Search, Sun, Trophy } from 'lucide-react';
+import { BookOpen, CalendarDays, Compass, Info, LogIn, MapPin, Moon, Search, Shield, Sun, Trophy, User } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useAuth } from '../auth/AuthContext';
+import { ENABLE_AUTH } from '../config';
 import { doubanSyncedDate, formatDateCn, stats } from '../data';
 import { navigate, type Route } from '../router';
 import { AllSagesLogo } from './AllSagesLogo';
@@ -20,6 +22,7 @@ const NAV_ITEMS: { id: Route['page']; label: string; shortLabel: string; href: s
 ];
 
 export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
+  const { user } = useAuth();
   return (
     <div className="min-h-screen flex flex-col">
       <header
@@ -66,7 +69,7 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
             <button
               type="button"
               onClick={() => navigate('#/catalog')}
-              className="inline-flex items-center gap-1.5 h-10 px-3 rounded-full text-sm transition-colors cursor-pointer border"
+              className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:h-10 sm:w-auto sm:px-3 rounded-full text-sm transition-colors cursor-pointer border"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-hairline)',
@@ -77,10 +80,46 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
               <Search className="h-4 w-4" />
               <span className="hidden lg:inline">检索 {stats.totalBooks} 种书目</span>
             </button>
+            {ENABLE_AUTH && (
+              <>
+                {user?.role === 'admin' && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('#/admin')}
+                    className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:h-10 sm:w-auto sm:px-3 rounded-full text-sm transition-colors cursor-pointer border"
+                    style={{
+                      backgroundColor: route.page === 'admin' ? 'var(--brand-green-soft)' : 'var(--bg-surface)',
+                      borderColor: route.page === 'admin' ? 'var(--brand-green)' : 'var(--border-hairline)',
+                      color: route.page === 'admin' ? 'var(--brand-green)' : 'var(--text-primary)',
+                    }}
+                    aria-label="后台管理"
+                    title="后台管理"
+                  >
+                    <Shield className="h-4 w-4" />
+                    <span className="hidden xl:inline">后台</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => navigate('#/auth')}
+                  className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:h-10 sm:w-auto sm:px-3 rounded-full text-sm transition-colors cursor-pointer border"
+                  style={{
+                    backgroundColor: route.page === 'auth' ? 'var(--brand-green-soft)' : 'var(--bg-surface)',
+                    borderColor: route.page === 'auth' ? 'var(--brand-green)' : 'var(--border-hairline)',
+                    color: route.page === 'auth' ? 'var(--brand-green)' : 'var(--text-primary)',
+                  }}
+                  aria-label={user ? `账号 ${user.username}` : '登录或注册'}
+                  title={user ? `当前登录：${user.username}` : '登录 / 邀请码注册'}
+                >
+                  {user ? <User className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
+                  <span className="hidden lg:inline max-w-[84px] truncate">{user ? user.username : '登录'}</span>
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={onToggleTheme}
-              className="inline-flex items-center justify-center h-10 w-10 rounded-full transition-colors cursor-pointer border"
+              className="inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-full transition-colors cursor-pointer border"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-hairline)',

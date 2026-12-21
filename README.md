@@ -3,7 +3,7 @@
 万圣书园创办于 1993 年，是北京最具代表性的独立人文社科书店，其月度畅销榜以学术性与思想深度著称。本站为非官方读者整理项目，完整收录 2023 年 10 月至 2026 年 11 月共 **36 期**万圣书园月度畅销榜，并汇集豆瓣评分与历次上榜轨迹，支持桌面、平板与移动端三端自适应及浅色/夜间双主题切换。
 
 - **在线预览**：https://mrgolftech.github.io/wanshengshuyuan/
-- **当前版本**：[V0.2](https://github.com/mrgolftech/wanshengshuyuan/releases/tag/v0.2)
+- **当前版本**：[V0.3](https://github.com/mrgolftech/wanshengshuyuan/releases/tag/v0.3)
 - **数据更新**：2026 年 12 月 16 日
 
 ---
@@ -94,8 +94,9 @@ npm run preview
 
 站点采用 Hash 路由与相对静态路径（`base: './'`），可零配置部署到任意子路径或根域名：
 
-- **GitHub Pages**：已内置 `.github/workflows/deploy.yml`。在仓库 `Settings → Pages` 中将 Source 设为 **GitHub Actions**，推送至 `main` 分支即可自动构建并发布。
-- **Cloudflare Pages**：连接本仓库，Build command 设为 `npm run build`，Build output directory 设为 `dist`。
+- **GitHub Pages（公开纯书单版）**：已内置 `.github/workflows/deploy.yml`，显式关闭认证开关（`VITE_ENABLE_AUTH=false`），推送至 `main` 分支自动构建并发布不带登录、后台与资源链接的纯静态版本。
+- **Cloudflare Pages（公开纯书单版）**：连接本仓库，Build command 设为 `npm run build`，Build output directory 设为 `dist`。
+- **自有 VPS（会员下载版）**：开启构建开关 `VITE_ENABLE_AUTH=true` 并配合内置 Node + TypeScript + SQLite 后端容器化部署，详见 [DEPLOY_VPS.md](./DEPLOY_VPS.md)。
 
 ---
 
@@ -114,6 +115,7 @@ npm run build
 
 ## 相关文档
 
+- [DEPLOY_VPS.md](./DEPLOY_VPS.md)：VPS 会员下载版（Node + SQLite + Docker）部署与夸克链接批量导入指南。
 - [DATA_UPDATE.md](./DATA_UPDATE.md)：月榜抓取、豆瓣核对与自动化构建完整 SOP。
 - [AGENTS.md](./AGENTS.md)：完整设计规范、色彩与排版 Token、信息架构及验收标准。
 - [progress.md](./progress.md)：V0.1 阶段开发进展、静态产物审计与三端浏览器验收记录。

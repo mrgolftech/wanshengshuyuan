@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ENABLE_AUTH } from './config';
 
 export type Route =
   | { page: 'home' }
@@ -6,7 +7,9 @@ export type Route =
   | { page: 'hall' }
   | { page: 'catalog'; params: URLSearchParams }
   | { page: 'book'; id: string }
-  | { page: 'about' };
+  | { page: 'about' }
+  | { page: 'auth' }
+  | { page: 'admin' };
 
 export function parseHash(hash: string): Route {
   const cleaned = hash.replace(/^#/, '') || '/';
@@ -31,6 +34,12 @@ export function parseHash(hash: string): Route {
   }
   if (segments[0] === 'about') {
     return { page: 'about' };
+  }
+  if (ENABLE_AUTH && segments[0] === 'auth') {
+    return { page: 'auth' };
+  }
+  if (ENABLE_AUTH && segments[0] === 'admin') {
+    return { page: 'admin' };
   }
   return { page: 'home' };
 }

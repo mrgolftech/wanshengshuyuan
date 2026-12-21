@@ -1,14 +1,22 @@
 {
   "name": "wansheng-bookshelf-gallery",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:auth": "vite --mode auth",
+    "dev:server": "tsx watch server/index.ts",
     "build": "tsc -b && vite build",
+    "build:auth": "tsc -b && vite build --mode auth",
+    "build:server": "tsc -p server/tsconfig.json",
+    "import:quark": "tsx server/importShareLinks.ts",
+    "start:server": "node dist-server/index.js",
     "preview": "vite preview --host 127.0.0.1 --port 4173"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
     "lucide-react": "^0.475.0",
     "motion": "^12.0.0",
     "react": "^19.0.0",
@@ -16,10 +24,12 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "tailwindcss": "^4.0.0",
+    "tsx": "^4.23.16",
     "typescript": "~5.7.2",
     "vite": "^6.0.0"
   }
