@@ -3,6 +3,22 @@ import { AlertTriangle, Check, CloudDownload, Copy, ExternalLink, Lock, LogIn } 
 import { ENABLE_AUTH } from '../config';
 import { apiRequest, type DownloadStatus, type RevealedDownload } from '../auth/api';
 import { useAuth } from '../auth/AuthContext';
+import { copyText } from '../utils/clipboard';
+
+function buildQuarkShareUrl(shareUrl: string, extractCode: string): string {
+  const code = extractCode.trim();
+  if (!code) return shareUrl;
+  try {
+    const u = new URL(shareUrl);
+    if (!u.searchParams.has('pwd')) {
+      u.searchParams.set('pwd', code);
+    }
+    return u.toString();
+  } catch {
+    const sep = shareUrl.includes('?') ? '&' : '?';
+    return `${shareUrl}${sep}pwd=${encodeURIComponent(code)}`;
+  }
+}
 
 export function BookDownloadCard({ bookId }: { bookId: string }) {
   const { user, loading: authLoading } = useAuth();
@@ -58,12 +74,10 @@ export function BookDownloadCard({ bookId }: { bookId: string }) {
   };
 
   const handleCopyCode = async (id: number, code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
+    const ok = await copyText(code);
+    if (ok) {
       setCopiedId(id);
-      window.setTimeout(() => setCopiedId(null), 1800);
-    } catch {
-      // ignore clipboard errors
+      window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1800);
     }
   };
 
@@ -87,7 +101,7 @@ export function BookDownloadCard({ bookId }: { bookId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2">
           <CloudDownload className="h-5 w-5" style={{ color: 'var(--brand-green)' }} />
-          <h2 className="font-serif-display text-lg sm:text-xl font-bold">电子书资源下载（夸克网盘）</h2>
+          <h2 className="font-serif-display text-lg sm:text-xl font-bold">电子书资源下载</h2>
         </div>
         {user && status?.dailyLimit !== null && status?.dailyLimit !== undefined && (
           <span className="text-xs tabular-nums" style={{ color: 'var(--text-secondary)' }}>
@@ -106,7 +120,7 @@ export function BookDownloadCard({ bookId }: { bookId: string }) {
           <div className="flex items-start gap-3">
             <Lock className="h-5 w-5 shrink-0 mt-0.5" style={{ color: 'var(--accent-gold)' }} />
             <div className="space-y-1">
-              <div className="text-sm font-semibold">登录后可查看本书夸克网盘下载链接</div>
+              <div className="text-sm font-semibold">登录后可查看本书下载链接</div>
               <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                 本站电子书资源仅面向受邀注册读者开放，仅供个人学习交流参考。
               </p>
@@ -128,7 +142,7 @@ export function BookDownloadCard({ bookId }: { bookId: string }) {
           className="rounded-xl p-4 border text-sm"
           style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
         >
-          本书暂未配置夸克网盘下载链接。{user.role === 'admin' && <a href="#/admin" className="underline ml-1" style={{ color: 'var(--brand-green)' }}>前往后台补充</a>}
+          本书暂未配置电子书下载链接。{user.role === 'admin' && <a href="#/admin" className="underline ml-1" style={{ color: 'var(--brand-green)' }}>前往后台补充</a>}
         </div>
       ) : (
         <div className="space-y-3">
@@ -156,7 +170,7 @@ export function BookDownloadCard({ bookId }: { bookId: string }) {
               style={{ backgroundColor: 'var(--brand-green)', color: 'var(--brand-green-fg)' }}
             >
               <CloudDownload className="h-4 w-4" />
-              <span>{revealing ? '获取中...' : status.items.length > 1 ? `获取全部 ${status.items.length} 个夸克下载链接` : '获取夸克网盘下载链接'}</span>
+              <span>{revealing ? '获取中...' : status.items.length > 1 ? `获取全部 ${status.items.length} 个下载链接` : '获取下载链接'}</span>
             </button>
           ) : (
             <div className="space-y-2.5">
@@ -175,9 +189,14 @@ export function BookDownloadCard({ bookId }: { bookId: string }) {
                         </span>
                       )}
                       <a
-                        href={item.shareUrl}
+                        href={buildQuarkShareUrl(item.shareUrl, item.extractCode)}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => {
+                          if (item.extractCode) {
+                            void handleCopyCode(item.id, item.extractCode);
+                          }
+                        }}
                         className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 min-h-[40px] text-sm font-medium transition-opacity hover:opacity-90"
                         style={{ backgroundColor: 'var(--brand-green)', color: 'var(--brand-green-fg)' }}
                       >
@@ -188,11 +207,17 @@ export function BookDownloadCard({ bookId }: { bookId: string }) {
                         <button
                           type="button"
                           onClick={() => handleCopyCode(item.id, item.extractCode)}
-                          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 min-h-[40px] text-xs font-medium border cursor-pointer"
-                          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+                          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 min-h-[40px] text-xs font-medium border cursor-pointer transition-colors"
+                          style={{
+                            backgroundColor: copiedId === item.id ? 'var(--brand-green-soft)' : 'var(--bg-surface)',
+                            borderColor: copiedId === item.id ? 'var(--brand-green)' : 'var(--border-hairline)',
+                            color: copiedId === item.id ? 'var(--brand-green)' : 'var(--text-primary)',
+                          }}
                         >
                           {copiedId === item.id ? <Check className="h-3.5 w-3.5" style={{ color: 'var(--brand-green)' }} /> : <Copy className="h-3.5 w-3.5" />}
-                          <span className="tabular-nums">提取码：{item.extractCode}</span>
+                          <span className="tabular-nums">
+                            {copiedId === item.id ? `已复制：${item.extractCode}` : `提取码：${item.extractCode}`}
+                          </span>
                         </button>
                       )}
                       <span className="text-xs tabular-nums" style={{ color: 'var(--text-secondary)' }}>

@@ -25,6 +25,7 @@ import { BookCover } from '../components/BookCover';
 import { BookDownloadCard } from '../components/BookDownloadCard';
 import { RankTrendSvg } from '../components/RankTrendSvg';
 import { ENABLE_AUTH } from '../config';
+import { copyText } from '../utils/clipboard';
 
 interface BookDetailPageProps {
   id: string;
@@ -72,17 +73,8 @@ export function BookDetailPage({ id }: BookDetailPageProps) {
 
   const handleCopyIsbn = async () => {
     if (!book.isbn) return;
-    try {
-      await navigator.clipboard.writeText(book.isbn);
-      setCopiedIsbn(true);
-      window.setTimeout(() => setCopiedIsbn(false), 2000);
-    } catch {
-      const input = document.createElement('input');
-      input.value = book.isbn;
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand('copy');
-      document.body.removeChild(input);
+    const ok = await copyText(book.isbn);
+    if (ok) {
       setCopiedIsbn(true);
       window.setTimeout(() => setCopiedIsbn(false), 2000);
     }

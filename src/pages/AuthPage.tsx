@@ -163,7 +163,7 @@ export function AuthPage() {
           </h1>
           <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             {mode === 'login'
-              ? '登录后可在任意书目详情页查看已收录的夸克网盘电子书下载链接。'
+              ? '登录后可在任意书目详情页查看已收录的电子书下载链接。'
               : '新用户注册默认需要填写管理员发放的邀请码。'}
           </p>
         </div>

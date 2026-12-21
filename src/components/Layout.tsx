@@ -80,6 +80,20 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
               <Search className="h-4 w-4" />
               <span className="hidden lg:inline">检索 {stats.totalBooks} 种书目</span>
             </button>
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className="inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-full transition-colors cursor-pointer border"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-hairline)',
+                color: 'var(--text-primary)',
+              }}
+              aria-label={theme === 'dark' ? '切换至浅色阅读模式' : '切换至夜间阅读模式'}
+              title={theme === 'dark' ? '切换至浅色阅读模式' : '切换至夜间阅读模式'}
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             {ENABLE_AUTH && (
               <>
                 {user?.role === 'admin' && (
@@ -116,20 +130,6 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
                 </button>
               </>
             )}
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-full transition-colors cursor-pointer border"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-hairline)',
-                color: 'var(--text-primary)',
-              }}
-              aria-label={theme === 'dark' ? '切换至浅色阅读模式' : '切换至夜间阅读模式'}
-              title={theme === 'dark' ? '切换至浅色阅读模式' : '切换至夜间阅读模式'}
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
           </div>
         </div>
       </header>
