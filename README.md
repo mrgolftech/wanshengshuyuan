@@ -3,7 +3,7 @@
 万圣书园创办于 1993 年，是北京最具代表性的独立人文社科书店，其月度畅销榜以学术性与思想深度著称。本站为非官方读者整理项目，完整收录 2023 年 10 月至 2026 年 11 月共 **36 期**万圣书园月度畅销榜，并汇集豆瓣评分与历次上榜轨迹，支持桌面、平板与移动端三端自适应及浅色/夜间双主题切换。
 
 - **在线预览**：https://mrgolftech.github.io/wanshengshuyuan/
-- **当前版本**：[V0.3](https://github.com/mrgolftech/wanshengshuyuan/releases/tag/v0.3)
+- **当前版本**：[V0.4](https://github.com/mrgolftech/wanshengshuyuan/releases/tag/v0.4)
 - **数据更新**：2026 年 12 月 16 日
 
 ---
