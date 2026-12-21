@@ -21,15 +21,72 @@ export type AppEnv = {
   };
 };
 
+function isPrivateOrLoopbackIp(ip: string): boolean {
+  if (!ip) return false;
+  if (ip === '127.0.0.1' || ip === '::1' || ip === 'localhost') return true;
+  if (ip.startsWith('10.') || ip.startsWith('192.168.') || ip.startsWith('fc') || ip.startsWith('fd')) return true;
+  const m172 = ip.match(/^172\.(\d+)\./);
+  if (m172) {
+    const second = Number(m172[1]);
+    if (second >= 16 && second <= 31) return true;
+  }
+  return false;
+}
+
 export function getClientIp(c: Context): string {
-  const xff = c.req.header('x-forwarded-for');
-  if (xff) return xff.split(',')[0].trim().slice(0, 64);
-  const realIp = c.req.header('x-real-ip');
-  if (realIp) return realIp.trim().slice(0, 64);
   const incoming = (c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined)?.incoming;
-  const remote = incoming?.socket?.remoteAddress;
-  if (remote) return remote.replace(/^::ffff:/, '').slice(0, 64);
-  return 'unknown';
+  const remoteRaw = incoming?.socket?.remoteAddress || '';
+  const remoteIp = remoteRaw.replace(/^::ffff:/, '').trim().slice(0, 64);
+
+  const trustSetting = (process.env.TRUST_PROXY || 'auto').toLowerCase();
+  const shouldTrustProxy =
+    trustSetting === 'true' || (trustSetting !== 'false' && isPrivateOrLoopbackIp(remoteIp));
+
+  if (shouldTrustProxy) {
+    const cfIp = c.req.header('cf-connecting-ip')?.trim();
+    if (cfIp) return cfIp.slice(0, 64);
+    const realIp = c.req.header('x-real-ip')?.trim();
+    if (realIp) return realIp.slice(0, 64);
+    const xff = c.req.header('x-forwarded-for');
+    if (xff) {
+      const first = xff.split(',')[0].trim();
+      if (first) return first.slice(0, 64);
+    }
+  }
+  return remoteIp || 'unknown';
+}
+
+export async function csrfProtect(c: Context<AppEnv>, next: Next): Promise<Response | void> {
+  const method = c.req.method.toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+    await next();
+    return;
+  }
+
+  const fetchSite = c.req.header('sec-fetch-site')?.toLowerCase();
+  if (fetchSite === 'cross-site') {
+    return c.json({ error: '拒绝跨站请求' }, 403);
+  }
+
+  const origin = c.req.header('origin');
+  if (origin) {
+    const expectedHost = (c.req.header('x-forwarded-host') || c.req.header('host') || '').split(',')[0].trim().toLowerCase();
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (expectedHost && originHost !== expectedHost) {
+        return c.json({ error: '非法请求来源' }, 403);
+      }
+    } catch {
+      return c.json({ error: '非法 Origin 头' }, 403);
+    }
+  }
+
+  const ct = c.req.header('content-type')?.toLowerCase() || '';
+  if (ct && !ct.includes('application/json')) {
+    return c.json({ error: '仅支持 application/json 请求体' }, 415);
+  }
+
+  await next();
 }
 
 export function setSessionCookie(c: Context, rawToken: string): void {

@@ -157,7 +157,7 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
                 <span>书店现址：北京市海淀区成府路 28 号五道口购物中心 3–4 层</span>
               </p>
               <p className="tabular-nums">
-                非官方读者整理项目 · 仅用于书目存档与阅读参考 · 数据更新于 {formatDateCn(doubanSyncedDate)}
+                数据更新于 {formatDateCn(doubanSyncedDate)}
               </p>
             </div>
           </div>

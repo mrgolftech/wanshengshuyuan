@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { generateInviteCode, hashPassword } from '../crypto.js';
+import { generateInviteCode, hashPasswordAsync } from '../crypto.js';
 import { db } from '../db.js';
 import { type AppEnv, requireAdmin } from '../middleware.js';
 
@@ -81,7 +81,7 @@ adminUserRoutes.patch('/users/:id', async (c) => {
   if (body.newPassword) {
     const pw = String(body.newPassword);
     if (pw.length < 8 || pw.length > 72) return c.json({ error: '重置密码需 8–72 位' }, 400);
-    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(pw), targetId);
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(await hashPasswordAsync(pw), targetId);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(targetId);
   }
   return c.json({ ok: true });

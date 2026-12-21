@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { db } from '../db.js';
 import { type AppEnv, getClientIp, requireAuth } from '../middleware.js';
+import { reportBrokenDedupe } from '../rateLimit.js';
 
 export const downloadRoutes = new Hono<AppEnv>();
 
@@ -126,9 +127,16 @@ downloadRoutes.post('/books/:id/download-reveal', requireAuth, (c) => {
 });
 
 downloadRoutes.post('/books/:id/report-broken', requireAuth, async (c) => {
+  const user = c.get('user')!;
   const bookId = normalizeBookId(c.req.param('id') || '');
   const body = await c.req.json<Record<string, unknown>>().catch(() => ({} as Record<string, unknown>));
   const resourceId = Number(body.resourceId || 0);
+
+  const dedupeKey = `${user.id}:${bookId}:${resourceId || 'all'}`;
+  const limit = reportBrokenDedupe.hit(dedupeKey);
+  if (!limit.allowed) {
+    return c.json({ ok: true, duplicate: true });
+  }
 
   const res = resourceId
     ? db

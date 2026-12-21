@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { getCookie } from 'hono/cookie';
-import { generateSessionToken, hashPassword, sha256Hex, verifyPassword } from '../crypto.js';
+import { generateSessionToken, hashPasswordAsync, sha256Hex, verifyPasswordAsync } from '../crypto.js';
 import { db } from '../db.js';
 import {
   type AppEnv,
@@ -11,6 +11,7 @@ import {
   SESSION_DAYS,
   setSessionCookie,
 } from '../middleware.js';
+import { loginAccountLimiter, loginIpLimiter, passwordChangeLimiter, registerIpLimiter } from '../rateLimit.js';
 
 export const authRoutes = new Hono<AppEnv>();
 
@@ -34,6 +35,13 @@ authRoutes.get('/me', (c) => {
 });
 
 authRoutes.post('/register', async (c) => {
+  const clientIp = getClientIp(c);
+  const ipLimit = registerIpLimiter.hit(clientIp);
+  if (!ipLimit.allowed) {
+    c.header('Retry-After', String(ipLimit.retryAfterSec));
+    return c.json({ error: `注册请求过于频繁，请 ${Math.ceil(ipLimit.retryAfterSec / 60)} 分钟后再试` }, 429);
+  }
+
   const body = await c.req.json<Record<string, unknown>>().catch(() => null);
   if (!body || typeof body !== 'object') {
     return c.json({ error: '请求格式错误' }, 400);
@@ -58,7 +66,7 @@ authRoutes.post('/register', async (c) => {
     return c.json({ error: '默认需要有效邀请码才能注册' }, 400);
   }
 
-  const passwordHash = hashPassword(password);
+  const passwordHash = await hashPasswordAsync(password);
   let newUserId = 0;
 
   try {
@@ -138,6 +146,13 @@ authRoutes.post('/register', async (c) => {
 });
 
 authRoutes.post('/login', async (c) => {
+  const clientIp = getClientIp(c);
+  const ipLimit = loginIpLimiter.check(clientIp);
+  if (!ipLimit.allowed) {
+    c.header('Retry-After', String(ipLimit.retryAfterSec));
+    return c.json({ error: `登录尝试过于频繁，请 ${Math.ceil(ipLimit.retryAfterSec / 60)} 分钟后再试` }, 429);
+  }
+
   const body = await c.req.json<Record<string, unknown>>().catch(() => null);
   if (!body || typeof body !== 'object') return c.json({ error: '请求格式错误' }, 400);
 
@@ -145,12 +160,19 @@ authRoutes.post('/login', async (c) => {
   const password = String(body.password || '');
   if (!account || !password) return c.json({ error: '请输入账号和密码' }, 400);
 
+  const accountKey = account.toLowerCase();
+  const accLimit = loginAccountLimiter.check(accountKey);
+  if (!accLimit.allowed) {
+    c.header('Retry-After', String(accLimit.retryAfterSec));
+    return c.json({ error: `该账号连续登录失败过多，请 ${Math.ceil(accLimit.retryAfterSec / 60)} 分钟后再试` }, 429);
+  }
+
   const row = db
     .prepare(
       `SELECT id, username, email, password_hash, role, status, created_at
        FROM users WHERE username = ? OR email = ?`
     )
-    .get(account, account.toLowerCase()) as
+    .get(account, accountKey) as
     | {
         id: number;
         username: string;
@@ -162,14 +184,17 @@ authRoutes.post('/login', async (c) => {
       }
     | undefined;
 
-  if (!row || !verifyPassword(password, row.password_hash)) {
+  if (!row || !(await verifyPasswordAsync(password, row.password_hash))) {
+    loginIpLimiter.hit(clientIp);
+    loginAccountLimiter.hit(accountKey);
     return c.json({ error: '账号或密码错误' }, 401);
   }
   if (row.status !== 'active') {
     return c.json({ error: '该账号已被管理员停用' }, 403);
   }
 
-  const rawToken = createSession(row.id, getClientIp(c), c.req.header('user-agent') || '');
+  loginAccountLimiter.reset(accountKey);
+  const rawToken = createSession(row.id, clientIp, c.req.header('user-agent') || '');
   setSessionCookie(c, rawToken);
 
   return c.json({
@@ -195,6 +220,12 @@ authRoutes.post('/logout', (c) => {
 
 authRoutes.post('/password', requireAuth, async (c) => {
   const user = c.get('user')!;
+  const pwLimit = passwordChangeLimiter.hit(String(user.id));
+  if (!pwLimit.allowed) {
+    c.header('Retry-After', String(pwLimit.retryAfterSec));
+    return c.json({ error: '修改密码过于频繁，请稍后再试' }, 429);
+  }
+
   const body = await c.req.json<Record<string, unknown>>().catch(() => null);
   const currentPassword = String(body?.currentPassword || '');
   const newPassword = String(body?.newPassword || '');
@@ -204,9 +235,18 @@ authRoutes.post('/password', requireAuth, async (c) => {
   const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(user.id) as
     | { password_hash: string }
     | undefined;
-  if (!row || !verifyPassword(currentPassword, row.password_hash)) {
+  if (!row || !(await verifyPasswordAsync(currentPassword, row.password_hash))) {
     return c.json({ error: '当前密码不正确' }, 400);
   }
-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(newPassword), user.id);
+  const newHash = await hashPasswordAsync(newPassword);
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(newHash, user.id);
+
+  // Revoke all other active sessions on other devices, keep current session alive
+  const currentRaw = getCookie(c, SESSION_COOKIE);
+  if (currentRaw) {
+    db.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?').run(user.id, sha256Hex(currentRaw));
+  } else {
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.id);
+  }
   return c.json({ ok: true });
 });

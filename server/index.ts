@@ -4,7 +4,7 @@ import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { cleanExpiredSessions, DB_PATH, ensureInitialAdmin } from './db.js';
-import { type AppEnv, attachUser } from './middleware.js';
+import { type AppEnv, attachUser, csrfProtect } from './middleware.js';
 import { adminResourceRoutes } from './routes/adminResources.js';
 import { adminUserRoutes } from './routes/adminUsers.js';
 import { authRoutes } from './routes/auth.js';
@@ -21,6 +21,7 @@ app.use('/api/*', async (c, next) => {
   await next();
 });
 
+app.use('/api/*', csrfProtect);
 app.use('/api/*', attachUser);
 
 app.get('/api/health', (c) => c.json({ ok: true, time: new Date().toISOString() }));
