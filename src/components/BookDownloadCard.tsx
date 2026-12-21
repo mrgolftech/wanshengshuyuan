@@ -21,7 +21,7 @@ function buildQuarkShareUrl(shareUrl: string, extractCode: string): string {
 }
 
 export function BookDownloadCard({ bookId }: { bookId: string }) {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, refresh } = useAuth();
   const [status, setStatus] = useState<DownloadStatus | null>(null);
   const [statusLoading, setStatusLoading] = useState(false);
   const [revealed, setRevealed] = useState<RevealedDownload | null>(null);
@@ -45,7 +45,10 @@ export function BookDownloadCard({ bookId }: { bookId: string }) {
         if (!cancelled) setStatus(res);
       })
       .catch((err: Error) => {
-        if (!cancelled) setError(err.message);
+        if (!cancelled) {
+          if (err.message.includes('先登录')) void refresh();
+          setError(err.message);
+        }
       })
       .finally(() => {
         if (!cancelled) setStatusLoading(false);
@@ -67,7 +70,9 @@ export function BookDownloadCard({ bookId }: { bookId: string }) {
       setRevealed(res);
       setStatus((prev) => (prev ? { ...prev, usedToday: res.usedToday, dailyLimit: res.dailyLimit } : prev));
     } catch (err) {
-      setError(err instanceof Error ? err.message : '获取下载链接失败');
+      const msg = err instanceof Error ? err.message : '获取下载链接失败';
+      if (msg.includes('先登录')) void refresh();
+      setError(msg);
     } finally {
       setRevealing(false);
     }

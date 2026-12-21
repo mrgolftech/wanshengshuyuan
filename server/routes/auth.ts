@@ -16,10 +16,24 @@ import { loginAccountLimiter, loginIpLimiter, passwordChangeLimiter, registerIpL
 export const authRoutes = new Hono<AppEnv>();
 
 const USERNAME_RE = /^[a-zA-Z0-9_\u4e00-\u9fa5]{2,24}$/;
+const MAX_SESSIONS_PER_USER = Math.max(1, Number(process.env.MAX_SESSIONS_PER_USER || 1));
 
 function createSession(userId: number, ip: string, userAgent: string): string {
   const rawToken = generateSessionToken();
   const tokenHash = sha256Hex(rawToken);
+  if (MAX_SESSIONS_PER_USER === 1) {
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
+  } else {
+    db.prepare(
+      `DELETE FROM sessions
+       WHERE user_id = ? AND token_hash NOT IN (
+         SELECT token_hash FROM sessions
+         WHERE user_id = ?
+         ORDER BY created_at DESC
+         LIMIT ?
+       )`
+    ).run(userId, userId, MAX_SESSIONS_PER_USER - 1);
+  }
   db.prepare(
     `INSERT INTO sessions (token_hash, user_id, expires_at, ip, user_agent)
      VALUES (?, ?, datetime('now', '+' || ? || ' days'), ?, ?)`
