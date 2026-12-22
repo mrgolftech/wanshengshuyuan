@@ -29,7 +29,7 @@ export function PwaInstallCard() {
     <section className="surface-card rounded-2xl p-6 sm:p-8 space-y-4">
       <div className="flex items-start gap-4">
         <img
-          src="./icons/icon-192.png"
+          src="./icons/icon-192.png?v=2"
           alt="万圣月榜桌面图标"
           width={56}
           height={56}

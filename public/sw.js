@@ -1,12 +1,12 @@
-const CACHE_NAME = 'wansheng-pwa-v1';
+const CACHE_NAME = 'wansheng-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest',
+  './manifest.webmanifest?v=2',
   './favicon.svg',
   './icons/icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  './icons/icon-192.png?v=2',
+  './icons/icon-512.png?v=2',
   './icons/icon-maskable-512.png',
 ];
 
