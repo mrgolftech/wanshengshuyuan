@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { KeyRound, LogIn, LogOut, Shield, Ticket, UserPlus } from 'lucide-react';
 import { apiRequest } from '../auth/api';
 import { useAuth } from '../auth/AuthContext';
+import { PwaInstallCard } from '../components/PwaInstallCard';
 import { navigate } from '../router';
 
 export function AuthPage() {
@@ -104,11 +105,12 @@ export function AuthPage() {
           {user.role === 'admin' && (
             <a
               href="#/admin"
-              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 min-h-[44px] text-sm font-medium"
+              className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 min-h-[44px] text-sm font-medium transition-opacity hover:opacity-90"
               style={{ backgroundColor: 'var(--brand-green)', color: 'var(--brand-green-fg)' }}
             >
-              <Shield className="h-4 w-4" />
-              <span>进入后台管理（邀请码 / 用户 / 夸克资源）</span>
+              <Shield className="h-4 w-4 shrink-0" />
+              <span>进入后台管理</span>
+              <span className="hidden sm:inline opacity-85 text-xs">（邀请码 / 用户 / 夸克资源）</span>
             </a>
           )}
         </section>
@@ -150,6 +152,8 @@ export function AuthPage() {
           {pwMsg && <p className="text-xs font-medium" style={{ color: 'var(--brand-green)' }}>{pwMsg}</p>}
           {error && <p className="text-xs font-medium" style={{ color: 'var(--accent-vermilion)' }}>{error}</p>}
         </section>
+
+        <PwaInstallCard />
       </div>
     );
   }

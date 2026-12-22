@@ -32,16 +32,16 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
           borderColor: 'var(--border-hairline)',
         }}
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => navigate('#/')}
-            className="flex items-center gap-2.5 text-left cursor-pointer group shrink-0 min-h-[40px]"
+            className="flex items-center gap-2 sm:gap-2.5 text-left cursor-pointer group min-w-0 min-h-[40px]"
           >
-            <span className="flex h-9 w-9 items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 rounded-lg overflow-hidden border" style={{ borderColor: 'var(--border-hairline)' }}>
-              <AllSagesLogo className="h-9 w-9" variant="official" />
+            <span className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 rounded-lg overflow-hidden border" style={{ borderColor: 'var(--border-hairline)' }}>
+              <AllSagesLogo className="h-8 w-8 sm:h-9 sm:w-9" variant="official" />
             </span>
-            <span className="font-serif-display text-base sm:text-lg font-bold tracking-wide whitespace-nowrap">
+            <span className="font-serif-display text-[15px] sm:text-lg font-bold tracking-normal sm:tracking-wide truncate">
               万圣书园月榜档案
             </span>
           </button>
@@ -69,7 +69,7 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
             <button
               type="button"
               onClick={() => navigate('#/catalog')}
-              className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:h-10 sm:w-auto sm:px-3 rounded-full text-sm transition-colors cursor-pointer border"
+              className="hidden md:inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:h-10 sm:w-auto sm:px-3 rounded-full text-sm transition-colors cursor-pointer border"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-hairline)',
@@ -172,7 +172,7 @@ export function Layout({ route, theme, onToggleTheme, children }: LayoutProps) {
       </footer>
 
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t backdrop-blur-md"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
         style={{
           backgroundColor: theme === 'dark' ? 'rgba(17, 20, 19, 0.94)' : 'rgba(255, 253, 248, 0.94)',
           borderColor: 'var(--border-hairline)',

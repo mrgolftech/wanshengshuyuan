@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthProvider } from './auth/AuthContext';
 import { Layout } from './components/Layout';
 import { ENABLE_AUTH } from './config';
+import { initPwa } from './pwa/usePwaInstall';
 import { useHashRoute } from './router';
 import { AboutPage } from './pages/AboutPage';
 import { BookDetailPage } from './pages/BookDetailPage';
@@ -30,7 +31,15 @@ export function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
 
   useEffect(() => {
+    initPwa();
+  }, []);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#111413' : '#F5F2EA');
+    }
     try {
       localStorage.setItem('ws-gallery-theme', theme);
     } catch {
